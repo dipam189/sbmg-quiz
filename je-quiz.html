@@ -491,7 +491,7 @@ function exportCSV(){
 }
 
 // ── LIVE ADMIN DASHBOARD (reads the Google Sheet dashboard) ──
-const DASH_ID = "1oN9z-K2MnEWDganuh8RqHmSZ3G2nQL3kLAAFGoNNhWI";
+const DASH_ID = "1XaFbEtAvQAFvAbDyJtgykuAh7irw0fNRHGHP2-1Hmi8";
 const QTOT = TOTAL;
 let ADM_POLL = null, ADM_CD = null, ADM_END = null, ADM_FINAL = false;
 function esc(t){ return String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
@@ -506,11 +506,12 @@ function admFetch(){
   window.google=window.google||{}; google.visualization=google.visualization||{}; google.visualization.Query=google.visualization.Query||{};
   google.visualization.Query.setResponse=handler;
   sc.onerror=function(){ $("adm-status").textContent="Could not reach the results sheet. Check the internet connection."; sc.remove(); };
-  sc.src="https://docs.google.com/spreadsheets/d/"+DASH_ID+"/gviz/tq?tqx="+encodeURIComponent("out:json;responseHandler:"+cb)+"&range=H4:M1000&headers=0&_="+Date.now();
+  const tq="select B, D, G, H, I, J where C = 'JE (Induction Dec 2026)'";
+  sc.src="https://docs.google.com/spreadsheets/d/"+DASH_ID+"/gviz/tq?tqx="+encodeURIComponent("out:json;responseHandler:"+cb)+"&sheet=Results&headers=1&tq="+encodeURIComponent(tq)+"&_="+Date.now();
   document.body.appendChild(sc);
 }
 function admRender(resp){
-  if(!resp || resp.status==="error"){ $("adm-status").textContent="Results sheet not readable yet (open the dashboard sheet once and press Allow access)."; return; }
+  if(!resp || resp.status==="error"){ $("adm-status").textContent="Results sheet not readable: set SBM-G Assessment Results to Anyone with the link (Viewer)."; return; }
   const rows=(resp.table&&resp.table.rows||[]).map(r=>(r.c||[]).map(c=>c?c.v:null)).filter(r=>typeof r[2]==="number");
   const P=rows.map(r=>({name:r[0]||"",district:r[1]||"",correct:r[2],time:r[5]||"",pct:Math.round(r[2]/QTOT*100)}));
   P.sort((x,y)=> y.correct-x.correct || secsOf(x.time)-secsOf(y.time));
