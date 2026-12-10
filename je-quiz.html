@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>JE Induction Training · SBM(G) Assessment</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0c0f1a;--surface:#141828;--surface2:#1a1f30;--border:#252d45;
+  --text:#dde3f4;--muted:#5c6580;--accent:#5b8dee;
+  --green:#25d07a;--green-bg:rgba(37,208,122,.10);--green-bd:rgba(37,208,122,.38);
+  --red:#f05252;--red-bg:rgba(240,82,82,.10);--red-bd:rgba(240,82,82,.38);
+  --gold:#f4a22d;--orange:#fb923c;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:0 1rem 3rem}
+.screen{width:100%;max-width:680px;position:relative;z-index:1}
+.hidden{display:none!important}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fadein{animation:fadeUp .3s ease}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.015)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* ── SHARED COMPONENTS ── */
+.gov-tag{display:inline-block;font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border:1px solid var(--border);padding:4px 14px;border-radius:20px;margin-bottom:1rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:2rem}
+.card h3{font-size:15px;font-weight:500;margin-bottom:1.2rem;color:#fff;text-align:center}
+.field{margin-bottom:1rem}
+.field label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.4rem}
+.field input,.field select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:.65rem .9rem;font-size:14px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:border-color .15s;-webkit-appearance:none}
+.field input:focus,.field select:focus{border-color:var(--accent)}
+.field select option{background:var(--surface2)}
+.btn{width:100%;padding:.75rem;border-radius:12px;border:none;background:var(--accent);color:#fff;font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:opacity .15s;margin-top:.5rem}
+.btn:hover{opacity:.88}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.sec{background:transparent;border:1px solid var(--border);color:var(--muted)}
+.btn.sec:hover{border-color:var(--accent);color:var(--text);opacity:1}
+.btn.danger{background:var(--red-bg);border:1px solid var(--red-bd);color:var(--red)}
+.err{font-size:12px;color:var(--red);margin-top:.6rem;display:none;text-align:center}
+
+/* ── REGISTER ── */
+#scr-register{padding:3rem 0 2rem;text-align:center}
+.big-title{font-family:'DM Serif Display',serif;font-size:clamp(24px,5vw,38px);color:#fff;margin-bottom:.5rem;line-height:1.2}
+.sub{font-size:13px;color:var(--muted);margin-bottom:2rem;line-height:1.6}
+
+/* ── QUIZ ── */
+#scr-quiz{padding:1.5rem 0}
+.quiz-header{text-align:center;margin-bottom:1.4rem}
+.quiz-header h2{font-family:'DM Serif Display',serif;font-size:20px;color:#fff}
+.quiz-header p{font-size:11.5px;color:var(--muted);margin-top:.3rem}
+.prog-wrap{margin-bottom:1.2rem}
+.prog-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:5px}
+.prog-track{height:4px;background:var(--surface2);border-radius:2px}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--green));border-radius:2px;transition:width .35s ease}
+.qcard{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:1.6rem;margin-bottom:1rem;transition:border-color .2s}
+.qcard.ok{border-color:var(--green-bd)}
+.qcard.bad{border-color:var(--red-bd)}
+.qmeta{display:flex;align-items:center;justify-content:space-between;margin-bottom:.85rem;flex-wrap:wrap;gap:.4rem}
+.qno{font-size:11px;color:var(--muted)}
+.trap-tag{font-size:9.5px;color:var(--orange);background:rgba(251,146,60,.09);border:1px solid rgba(251,146,60,.22);padding:2px 8px;border-radius:8px}
+.qtext{font-family:'DM Serif Display',serif;font-size:15.5px;line-height:1.65;color:#fff;margin-bottom:1.1rem;white-space:pre-line}
+.opts{display:flex;flex-direction:column;gap:.5rem}
+.opt{padding:.7rem .95rem;border-radius:11px;border:1px solid var(--border);background:var(--surface2);cursor:pointer;font-size:13px;color:var(--text);line-height:1.5;transition:all .14s;display:flex;align-items:flex-start;gap:.65rem;user-select:none}
+.opt:hover:not(.locked){border-color:var(--accent);background:rgba(91,141,238,.07);transform:translateX(3px)}
+.opt.locked{cursor:default}
+.letter{width:22px;height:22px;min-width:22px;border-radius:50%;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:600;color:var(--muted);transition:all .15s;margin-top:1px;flex-shrink:0}
+.opt-text{flex:1;font-size:13px}
+.opt.selected{border-color:var(--accent);background:rgba(91,141,238,.12)}
+.opt.selected .letter{background:var(--accent);border-color:var(--accent);color:#fff}
+.opt.selected .opt-text{color:var(--text)}
+.opt.correct{border-color:var(--green-bd);background:var(--green-bg)}
+.opt.correct .letter{background:var(--green);border-color:var(--green);color:#000}
+.opt.correct .opt-text{color:var(--green)}
+.opt.wrong{border-color:var(--red-bd);background:var(--red-bg)}
+.opt.wrong .letter{background:var(--red);border-color:var(--red);color:#fff}
+.opt.wrong .opt-text{color:var(--red)}
+.opt.show-ans{border-color:var(--green-bd);background:rgba(37,208,122,.04);opacity:.6}
+.opt.show-ans .letter{background:var(--green);border-color:var(--green);color:#000}
+.opt.show-ans .opt-text{color:var(--green)}
+.expl{margin-top:.8rem;padding:.7rem .9rem;background:rgba(91,141,238,.06);border:1px solid rgba(91,141,238,.18);border-radius:10px;font-size:12px;color:#9aaac8;line-height:1.6;display:none}
+.expl.show{display:block}
+.expl strong{color:var(--accent)}
+.nav-row{display:flex;gap:.75rem;margin-top:1.2rem}
+.nav-btn{flex:1;padding:.65rem;border-radius:11px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .15s}
+.nav-btn:hover:not(:disabled){border-color:var(--accent);color:var(--text)}
+.nav-btn:disabled{opacity:.3;cursor:default}
+.nav-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.nav-btn.primary:hover{opacity:.88}
+.status-bar{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.75rem 1.1rem;margin-top:.9rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.status-bar span{font-size:12.5px;color:var(--muted)}
+.status-bar strong{color:var(--text)}
+
+/* ── RESULT ── */
+#scr-result{padding:2.5rem 0;text-align:center}
+.result-emoji{font-size:64px;display:block;margin-bottom:1rem}
+.result-title{font-family:'DM Serif Display',serif;font-size:30px;color:#fff;margin-bottom:.4rem}
+.result-pct{font-size:64px;font-weight:700;font-family:'DM Serif Display',serif;margin-bottom:.3rem;line-height:1}
+.result-sub{font-size:13px;color:var(--muted);margin-bottom:1.5rem}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem;margin-bottom:1.5rem}
+.stat-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.9rem 1rem;text-align:left}
+.stat-box .lbl{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:.2rem}
+.stat-box .val{font-size:22px;font-weight:600;font-family:'DM Serif Display',serif}
+.save-note{font-size:12px;color:var(--muted);margin-bottom:1.2rem;padding:.6rem;background:var(--surface);border-radius:10px;border:1px solid var(--border)}
+.review-area{margin-top:1.5rem;text-align:left}
+.review-item{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.2rem;margin-bottom:.75rem}
+
+/* ── ADMIN LOGIN ── */
+#scr-adminlogin{padding:4rem 0;max-width:380px;margin:0 auto}
+
+/* ── ADMIN DASHBOARD ── */
+#scr-admin{padding:2rem 0}
+.dash-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:.6rem}
+.dash-header h2{font-family:'DM Serif Display',serif;font-size:26px;color:#fff}
+.dash-btns{display:flex;gap:.5rem}
+.icon-btn{padding:.45rem 1rem;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .15s}
+.icon-btn:hover{border-color:var(--accent);color:var(--text)}
+.icon-btn.danger{border-color:var(--red-bd);background:var(--red-bg);color:var(--red)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-bottom:1.5rem}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1rem 1.1rem}
+.kpi .lbl{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:.2rem}
+.kpi .val{font-size:26px;font-weight:600;font-family:'DM Serif Display',serif;color:#fff}
+.section-label{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin-bottom:.6rem}
+.band-row{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem 1.2rem;margin-bottom:.55rem}
+.band-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:.45rem}
+.band-name{font-size:13px;color:var(--text)}
+.band-pct{font-size:13px;font-weight:600}
+.bar-track{height:7px;background:var(--surface2);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width .7s ease}
+.p-table-wrap{overflow-x:auto;margin-top:1.2rem}
+table.ptable{width:100%;border-collapse:collapse;font-size:13px}
+table.ptable th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);padding:.55rem .75rem;border-bottom:1px solid var(--border)}
+table.ptable td{padding:.55rem .75rem;border-bottom:1px solid rgba(37,45,69,.5);color:var(--text)}
+table.ptable tr:last-child td{border-bottom:none}
+table.ptable tr:hover td{background:rgba(255,255,255,.02)}
+.sbadge{display:inline-block;padding:2px 9px;border-radius:10px;font-size:11.5px;font-weight:600}
+.s-a{background:rgba(37,208,122,.15);color:var(--green)}
+.s-b{background:rgba(91,141,238,.15);color:#7eb4fa}
+.s-c{background:rgba(244,162,45,.15);color:var(--gold)}
+.s-d{background:rgba(240,82,82,.15);color:var(--red)}
+.no-data{text-align:center;padding:2.5rem;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+
+<!-- ══ REGISTER ══ -->
+<div id="scr-register" class="screen fadein">
+  <div style="padding:3rem 0 2rem;text-align:center">
+    <div class="gov-tag">Government of Assam · PHED · SBM(G)</div>
+    <h1 class="big-title">JE Induction Training<br>SBM(G) Assessment</h1>
+    <p class="sub">20 questions · 15 minutes<br>Toilets, SLWM assets, O&amp;M and SWM Rules, 2026</p>
+  </div>
+  <div class="card">
+    <h3>Enter your details to begin</h3>
+    <div class="field"><label>Full name *</label><input id="r-name" type="text" placeholder="Enter your full name" autocomplete="off"/></div>
+    <div class="field"><label>District *</label><select id="r-district"><option value="">Select your district</option><option>Bajali</option><option>Baksa</option><option>Barpeta</option><option>Biswanath</option><option>Bongaigaon</option><option>Cachar</option><option>Charaideo</option><option>Chirang</option><option>Darrang</option><option>Dhemaji</option><option>Dhubri</option><option>Dibrugarh</option><option>Dima Hasao</option><option>Goalpara</option><option>Golaghat</option><option>Hailakandi</option><option>Hojai</option><option>Jorhat</option><option>Kamrup</option><option>Kamrup Metropolitan</option><option>Karbi Anglong</option><option>Kokrajhar</option><option>Lakhimpur</option><option>Majuli</option><option>Morigaon</option><option>Nagaon</option><option>Nalbari</option><option>Sivasagar</option><option>Sonitpur</option><option>South Salmara-Mankachar</option><option>Sribhumi</option><option>Tamulpur</option><option>Tinsukia</option><option>Udalguri</option><option>West Karbi Anglong</option></select></div>
+
+
+    <p class="err" id="reg-err">Please fill in all required fields.</p>
+    <button class="btn" onclick="startQuiz()">Start Assessment →</button>
+    <button class="btn sec" style="margin-top:.6rem" onclick="showAdminLogin()">🔒 Admin Dashboard</button>
+  </div>
+</div>
+
+<!-- ══ ADMIN LOGIN ══ -->
+<div id="scr-adminlogin" class="screen hidden">
+  <div class="card">
+    <h3 style="margin-bottom:1.5rem">Admin Access</h3>
+    <div class="field"><label>Password</label><input id="adm-pw" type="password" placeholder="Enter admin password" onkeydown="if(event.key==='Enter')adminLogin()"/></div>
+    <p class="err" id="adm-err">Incorrect password.</p>
+    <button class="btn" onclick="adminLogin()">Access Dashboard</button>
+    <button class="btn sec" onclick="show('scr-register')" style="margin-top:.5rem">← Back</button>
+  </div>
+</div>
+
+<!-- ══ QUIZ ══ -->
+<div id="scr-quiz" class="screen hidden">
+  <div class="quiz-header">
+    <h2>JE Induction Training · SBM(G) Assessment</h2>
+    <p id="quiz-who"></p>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-meta"><span id="prog-lbl">Question 1 of 20</span><span id="prog-pct">5%</span></div>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:2%"></div></div>
+  </div>
+  <div id="q-area"></div>
+  <div class="nav-row">
+    <button class="nav-btn" id="btn-prev" onclick="go(-1)" disabled>← Prev</button>
+    <button class="nav-btn" id="btn-next" onclick="go(1)">Next →</button>
+    <button class="nav-btn primary hidden" id="btn-sub" onclick="confirmSub()">Submit ✓</button>
+  </div>
+  <div class="status-bar">
+    <span>Answered: <strong id="ans-cnt">0</strong> / 20 &nbsp;|&nbsp; <span id="unanswered-note" style="color:var(--gold)">20 remaining</span></span>
+    <span id="timer" style="font-weight:600">⏱ 15:00</span>
+  </div>
+</div>
+
+<!-- ══ RESULT ══ -->
+<div id="scr-result" class="screen hidden">
+  <span class="result-emoji" id="r-emoji"></span>
+  <div class="result-title" id="r-title"></div>
+  <div class="result-pct" id="r-pct"></div>
+  <div class="result-sub" id="r-sub"></div>
+  <div class="stats-grid">
+    <div class="stat-box"><div class="lbl">Correct</div><div class="val" id="r-cor" style="color:var(--green)"></div></div>
+    <div class="stat-box"><div class="lbl">Incorrect</div><div class="val" id="r-wrg" style="color:var(--red)"></div></div>
+    <div class="stat-box"><div class="lbl">Not Answered</div><div class="val" id="r-blk" style="color:var(--muted)"></div></div>
+    <div class="stat-box"><div class="lbl">Time Taken</div><div class="val" id="r-tim" style="color:var(--gold)"></div></div>
+  </div>
+  <div class="save-note" id="save-note">💾 Saving result...</div>
+  <button class="btn" onclick="toggleReview()" id="rev-btn" style="margin-bottom:.75rem">📋 Review All Answers</button>
+  <button class="btn sec" onclick="location.reload()">Take Again</button>
+  <div class="review-area hidden" id="rev-area"></div>
+</div>
+
+<!-- ══ ADMIN DASHBOARD ══ -->
+<div id="scr-admin" class="screen hidden">
+  <div class="dash-header">
+    <h2>Admin Dashboard</h2>
+    <div class="dash-btns">
+      <button class="icon-btn" onclick="loadDash()">↻ Refresh</button>
+      <button class="icon-btn" onclick="exportCSV()">⬇ Export CSV</button>
+      <button class="icon-btn danger" onclick="clearData()">🗑 Clear All</button>
+      <button class="icon-btn" onclick="show('scr-register')">← Exit</button>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">Participants</div><div class="val" id="d-n">0</div></div>
+    <div class="kpi"><div class="lbl">Avg Score</div><div class="val" id="d-avg">—</div></div>
+    <div class="kpi"><div class="lbl">Top Score</div><div class="val" id="d-top">—</div></div>
+  </div>
+
+  <div class="section-label">Score Distribution</div>
+  <div class="band-row">
+    <div class="band-top"><span class="band-name">🏆 Distinction — 80% and above</span><span class="band-pct" id="b-a-t" style="color:var(--green)">0 (0%)</span></div>
+    <div class="bar-track"><div class="bar-fill" id="b-a-f" style="width:0%;background:var(--green)"></div></div>
+  </div>
+  <div class="band-row">
+    <div class="band-top"><span class="band-name">✅ Pass — 60% to 79%</span><span class="band-pct" id="b-b-t" style="color:#7eb4fa">0 (0%)</span></div>
+    <div class="bar-track"><div class="bar-fill" id="b-b-f" style="width:0%;background:var(--accent)"></div></div>
+  </div>
+  <div class="band-row">
+    <div class="band-top"><span class="band-name">⚠️ Average — 40% to 59%</span><span class="band-pct" id="b-c-t" style="color:var(--gold)">0 (0%)</span></div>
+    <div class="bar-track"><div class="bar-fill" id="b-c-f" style="width:0%;background:var(--gold)"></div></div>
+  </div>
+  <div class="band-row">
+    <div class="band-top"><span class="band-name">❌ Below Average — below 40%</span><span class="band-pct" id="b-d-t" style="color:var(--red)">0 (0%)</span></div>
+    <div class="bar-track"><div class="bar-fill" id="b-d-f" style="width:0%;background:var(--red)"></div></div>
+  </div>
+
+  <div class="section-label" style="margin-top:1.5rem">All Participants</div>
+  <div id="no-data" class="no-data">No participants yet.</div>
+  <div class="p-table-wrap hidden" id="tbl-wrap">
+    <table class="ptable">
+      <thead><tr><th>#</th><th>Name</th><th>Designation</th><th>District</th><th>Score</th><th>Correct</th><th>Time</th><th>Submitted</th></tr></thead>
+      <tbody id="p-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+// ── CONFIG ──
+const ADMIN_HASH = "adf31a54f8249d38ac5a343ae6f5940fa9a981433f93037f606ddce0c9283cbc";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzOAytrJuMkBdRN_pbaNOz00-g8ctcyphRrAxjkTjjWHdAC2ODQxo55W1ZYmXSz34Lf/exec"; // optional — for external backup
+const TOTAL = 20;
+const L = ["a","b","c","d"];
+const SK = "sbmg_je_induction_dec2026";
+
+const Q = [
+{id:1,q:'Which of the following is NOT a condition for a community to be Open Defecation Free (ODF)?',o:["a) Every household has a septic tank toilet", "b) Every household and institution uses a safe technology to dispose of faeces", "c) No visible human excreta in the village or public spaces", "d) Excreta does not contaminate soil, groundwater or surface water"],a:0,h:'ODF rests on no visible faeces, safe disposal for everyone, and protection of health and the environment. A septic tank is one option; twin pit and other safe systems also qualify.'},
+{id:2,q:'Why does a Twin Pit household toilet have two pits?',o:["a) One pit is for urine and the other for faeces", "b) Two pits double the capacity so the toilet never needs emptying", "c) The second pit is a soak pit for bathing water", "d) The pits are used alternately, so one rests and its contents decompose while the other is in use"],a:3,h:'In a twin pit toilet the pits are used one at a time. When one fills, flow is switched to the other, and the filled pit rests until its contents become safe manure.'},
+{id:3,q:'Which toilet typology is designed for female pluckers in tea garden areas?',o:["a) 4 Seater Trailer Mounted Mobile Toilet (TMMT) in FRP", "b) Community Toilet block", "c) 4 Seater Floating Toilet", "d) Single Pit IHHL"],a:0,h:'The 4 Seater TMMT is an FRP unit mounted on a trailer, so it can be moved to where tea garden workers, especially female pluckers, are working.'},
+{id:4,q:'In the standard twin pit IHHL drawing, what are the diameter and total depth of each leach pit?',o:["a) 750 mm diameter, 900 mm depth", "b) 1000 mm diameter, 1200 mm depth", "c) 1200 mm diameter, 1500 mm depth", "d) 1000 mm diameter, 2000 mm depth"],a:1,h:'As per the Construction Manual of SBM(G) Assets, each leach pit is 1000 mm in diameter with a total depth of 1200 mm, with 125 mm thick honeycomb brick walls and an RCC cover slab.'},
+{id:5,q:'In the standard twin pit IHHL drawing, how high should the leach pit stand above ground level?',o:["a) Flush with the ground", "b) 150 mm", "c) 300 mm", "d) 600 mm"],a:2,h:'The leach pit is raised 300 mm above ground level so surface and rain water cannot flow into the pit.'},
+{id:6,q:'In the SBM(G) solid waste chain, what is the correct path for plastic waste from a household?',o:["a) Household, Community Compost Pit, PWMU", "b) Household, soak pit, EoDT, PWMU", "c) Household, Centralized MCF, Mini MCF, Gaon Panchayat office", "d) Household, collection vehicle, Mini MCF, Centralized MCF, block PWMU"],a:3,h:'Waste is segregated at home, collected door to door, stored at the ward-level Mini MCF, sorted at the GP-level Centralized MCF, and plastic then goes to the block PWMU. Wet waste goes to the Community Compost Pit instead.'},
+{id:7,q:'A Mini MCF must have separate compartments for which wastes?',o:["a) Biodegradable and non-biodegradable waste", "b) Wet waste and sanitary waste", "c) Plastic and paper only", "d) E-waste and hazardous waste"],a:0,h:'The Mini MCF is a ward-level storage point with separate, clearly marked spaces for biodegradable and non-biodegradable waste, before transfer to the Centralized MCF.'},
+{id:8,q:'How many compost units does one Community Compost Pit (CCP) have as per the standard drawing?',o:["a) 2", "b) 4", "c) 6", "d) 8"],a:2,h:'One CCP per GP has six compost units, so pits can be filled in rotation while earlier pits mature.'},
+{id:9,q:'What slope should be given to the base of each compost pit in a CCP?',o:["a) No slope; the base must be level", "b) 1 : 5", "c) 1 : 100", "d) 1 : 17"],a:3,h:'The base is given a 1:17 slope towards the outlet so vermiwash drains out and the pit stays aerated. Flat bases were a common defect found in field visits.'},
+{id:10,q:'About how long is one vermicomposting cycle in a CCP pit, from filling to harvest?',o:["a) 15 to 20 days", "b) 30 to 35 days", "c) 65 to 70 days", "d) 6 months"],a:2,h:'Filling takes about 14 days, cooling 2 to 3 days, composting about 40 days, and harvest is around day 65 to 70. About 1,000 kg of wet waste gives 300 to 350 kg of compost.'},
+{id:11,q:'Plastic Waste Management Units (PWMU) under SBM(G) Phase II are set up at which level, with what maximum support?',o:["a) One per GP, up to Rs 5 lakh", "b) One per village, up to Rs 1 lakh", "c) One per district, up to Rs 50 lakh", "d) One per block, up to Rs 16 lakh"],a:3,h:'One PWMU per block, with support of up to Rs 16 lakh per unit under SBM(G) Phase II.'},
+{id:12,q:'As per the standard PWMU drawing, what is the plan size of the PWMU shed?',o:["a) 5 m x 5 m", "b) 8 m x 6 m", "c) 10 m x 10 m", "d) 20 m x 15 m"],a:2,h:'The standard PWMU shed is 10 m x 10 m, with marked bays for the shredding machine (3 m x 3 m) and baling machine (2 m x 2 m), storage bays and a 4 m ramp with rolling shutter.'},
+{id:13,q:'In a community soak pit, what is the correct order of filter media from bottom to top?',o:["a) Brick bats, pebbles, clean sand", "b) Pebbles, sand, brick bats", "c) Sand, pebbles, brick bats", "d) Clean sand only"],a:0,h:'Brick bats at the bottom give coarse filtration and support, pebbles in the middle help percolation, and clean sand on top gives fine filtration. Pit depth is 1.2 m and diameter 1.0 m.'},
+{id:14,q:'Where should an End of Drainage Treatment (EoDT) unit be built?',o:["a) At every household", "b) On the highest point of the village so water flows out by gravity", "c) At the termination point of a village drain, before the water reaches a pond, wetland, river or field", "d) Inside school campuses in place of soak pits"],a:2,h:'An EoDT treats greywater at the end of the drain. Field visits found EoDTs built where no drain feeds them, built uphill or downhill of the drain, or where a soak pit was enough.'},
+{id:15,q:'An EoDT has been built as a plain tank without baffle walls. What is the corrective action shared by State HQ?',o:["a) Demolish it and build a soak pit", "b) Cover the tank and use it as a store", "c) Fill the tank with sand", "d) Add 125 mm brick baffle walls at about 900 mm spacing, under EE supervision"],a:3,h:'Baffle walls make the water take a longer path (about 3 times longer), so solids settle before the filter bed. Without baffles, water short-circuits straight through and the filter clogs.'},
+{id:16,q:'As per the O&M Policy for SBM-G Assets (2026), what is the user fee for SWM services from a household?',o:["a) Rs 5 to 10 per month", "b) Rs 20 to 30 per month", "c) Rs 100 per month", "d) No fee; O&M is free for households"],a:1,h:'The O&M Policy sets a user fee of Rs 20 to 30 per household per month for SWM, alongside XV FC tied grants and revenue from compost and recyclables.'},
+{id:17,q:'Under SBM(G) Phase II, what is the maximum SLWM support for a village of up to 5,000 population?',o:["a) Rs 60 per capita in total", "b) Rs 340 per capita (SWM Rs 60 + GWM Rs 280)", "c) Rs 705 per capita (SWM Rs 45 + GWM Rs 660)", "d) Rs 1,000 per capita"],a:1,h:'For villages up to 5,000 population, support is up to Rs 340 per capita: Rs 60 for solid waste and Rs 280 for greywater. Above 5,000 it is up to Rs 705 per capita. Each village can use a minimum of Rs 1 lakh.'},
+{id:18,q:'For village-level SLWM works under SBM(G) Phase II, what share is borne by the Gaon Panchayat from its XV Finance Commission grants?',o:["a) 10%", "b) 30%", "c) 50%", "d) 100%"],a:1,h:'For village-level SLWM, 30% comes from the GP\'s XV FC grants and the rest under SBM(G).'},
+{id:19,q:'Under the SWM Rules, 2026, waste must be segregated at source into which four streams?',o:["a) Wet, dry, sanitary and special care", "b) Organic, plastic, paper and metal", "c) Biodegradable, non-biodegradable, e-waste and construction waste", "d) Kitchen, garden, market and household"],a:0,h:'Rule 5(1)(b) requires four-stream segregation: wet, dry, sanitary and special care waste. In rural Assam the GP SWM Order asks, at the minimum, that waste is never mixed.'},
+{id:20,q:'In Assam, which department is the nodal department for rural SWM under the SWM Rules, 2026?',o:["a) PHED is nodal and P&RD is co-nodal", "b) P&RD is nodal and SBM(G), PHED is co-nodal", "c) Urban Development is nodal for both", "d) Pollution Control Board is nodal"],a:1,h:'Under Rule 36(2), P&RD is the nodal department and SBM(G), PHED the co-nodal department for rural SWM in Assam. The Rules came into force on 1 April 2026.'}
+];
+
+// ── STATE ──
+let P = {}, ANS = {}, curQ = 0, startTime = null, timer = null, secs = 900, done = false;
+
+// ── SCREEN ──
+function show(id) {
+  ["scr-register","scr-adminlogin","scr-quiz","scr-result","scr-admin"]
+    .forEach(s => document.getElementById(s).classList.toggle("hidden", s !== id));
+  window.scrollTo(0,0);
+}
+function $(id){ return document.getElementById(id); }
+
+function showAdminLogin(){ show("scr-adminlogin"); $("adm-pw").value=""; $("adm-err").style.display="none"; }
+
+// ── SHA256 hash helper ──
+async function sha256(msg){
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(msg));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+
+async function adminLogin(){
+  const h = await sha256($("adm-pw").value);
+  if(h === ADMIN_HASH){
+    $("adm-pw").value=""; $("adm-err").style.display="none";
+    show("scr-admin"); loadDash();
+  } else {
+    $("adm-err").style.display="block";
+  }
+}
+
+// ── REGISTER ──
+function startQuiz(){
+    const name=$("r-name").value.trim();
+  const district=$("r-district").value;
+  if(!name||!district){ $("reg-err").style.display="block"; return; }
+  $("reg-err").style.display="none";
+  P={name, desig:"JE (Induction Dec 2026)", district, mobile:""};
+  ANS={}; curQ=0; done=false; startTime=Date.now();
+  $("quiz-who").textContent=name+" · "+district;
+  show("scr-quiz"); renderQ(); startTimer();
+}
+
+// ── TIMER ──
+function startTimer(){
+  secs=900;
+  if(timer) clearInterval(timer);
+  timer=setInterval(()=>{
+    secs--;
+    const m=Math.floor(secs/60), s=secs%60;
+    const el=$("timer");
+    el.textContent="⏱ "+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+    if(secs<=300) el.style.color="var(--red)";
+    if(secs<=0){ clearInterval(timer); if(!done){done=true;processSubmit();} }
+  },1000);
+}
+
+// ── RENDER QUESTION ──
+function renderQ(){
+  const q=Q[curQ];
+  const hasTrap=q.o.some(o=>/(all of the above|none of the above|two of the above|both \()/i.test(o));
+  const chosen=ANS[q.id]; const rev=chosen!==undefined;
+  $("q-area").innerHTML=`<div class="qcard fadein">
+    <div class="qmeta">
+      <span class="qno">Q${curQ+1} of ${TOTAL}</span>
+      ${hasTrap?'<span class="trap-tag">⚠ Tricky options</span>':""}
+    </div>
+    <div class="qtext">${q.q}</div>
+    <div class="opts">
+      ${q.o.map((opt,i)=>{
+        let cls="opt"+(done?" locked":"");
+        if(rev){ if(i===ANS[q.id]) cls+=" selected"; }
+        return `<div class="${cls}" onclick="pick(${q.id},${i})"><div class="letter">${L[i]}</div><div class="opt-text">${opt}</div></div>`;
+      }).join("")}
+    </div>
+  </div>`;
+  const pct=Math.round(((curQ+1)/TOTAL)*100);
+  $("prog-fill").style.width=pct+"%"; $("prog-lbl").textContent="Question "+(curQ+1)+" of "+TOTAL; $("prog-pct").textContent=pct+"%";
+  const answeredCount = Object.keys(ANS).length;
+  $("ans-cnt").textContent=answeredCount;
+  const remaining = TOTAL - answeredCount;
+  $("unanswered-note").textContent = remaining > 0 ? remaining+" remaining" : "All answered ✓";
+  $("unanswered-note").style.color = remaining > 0 ? "var(--gold)" : "var(--green)";
+  $("btn-prev").disabled=curQ===0;
+  const isLast=curQ===TOTAL-1;
+  $("btn-next").classList.toggle("hidden",isLast); $("btn-sub").classList.toggle("hidden",!isLast);
+}
+
+function pick(qid,idx){
+  if(done) return;
+  ANS[qid]=idx;
+  renderQ();
+  // auto-advance after 600ms, but only if not last question
+  if(curQ < TOTAL-1){
+    setTimeout(()=>{
+      // only advance if same answer still selected (user didn't change)
+      if(ANS[qid]===idx){ curQ++; renderQ(); }
+    },600);
+  }
+}
+function go(d){ curQ=Math.max(0,Math.min(TOTAL-1,curQ+d)); renderQ(); }
+
+// ── SUBMIT ──
+function confirmSub(){
+  const blank=TOTAL-Object.keys(ANS).length;
+  if(blank>0&&!confirm(`${blank} question(s) unanswered — will be marked incorrect.\n\nSubmit now?`)) return;
+  if(done)return; done=true; clearInterval(timer); processSubmit();
+}
+
+function processSubmit(){
+  const elapsed=Math.round((Date.now()-startTime)/1000);
+  const timeStr=Math.floor(elapsed/60)+"m "+(elapsed%60)+"s";
+  let correct=0;
+  Q.forEach(q=>{ if(ANS[q.id]===q.a)correct++; });
+  const pct=Math.round((correct/TOTAL)*100);
+  const blank=TOTAL-Object.keys(ANS).length;
+  const wrong=TOTAL-correct-blank;
+  show("scr-result");
+  let emoji,title,color;
+  if(pct>=80){emoji="🏆";title="Distinction!";color="var(--green)";}
+  else if(pct>=60){emoji="✅";title="Pass";color="var(--accent)";}
+  else if(pct>=40){emoji="⚠️";title="Average";color="var(--gold)";}
+  else{emoji="📚";title="Needs Improvement";color="var(--red)";}
+  $("r-emoji").textContent=emoji; $("r-title").textContent=title;
+  $("r-pct").style.color=color; $("r-pct").textContent=pct+"%";
+  $("r-sub").textContent=correct+" correct out of "+TOTAL+" questions";
+  $("r-cor").textContent=correct; $("r-wrg").textContent=wrong; $("r-blk").textContent=blank; $("r-tim").textContent=timeStr;
+  const result={...P, correct, wrong, blank, pct, time:timeStr, ts:new Date().toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})};
+  saveLocal(result);
+  sendToSheet(result);
+}
+
+// ── LOCAL STORAGE ──
+function getResults(){ try{ return JSON.parse(localStorage.getItem(SK)||"[]"); }catch(e){return[];} }
+function saveLocal(r){ try{ const a=getResults(); a.push(r); localStorage.setItem(SK,JSON.stringify(a)); $("save-note").textContent="✅ Result saved."; $("save-note").style.color="var(--green)"; }catch(e){ $("save-note").textContent="⚠️ Could not save result."; } }
+
+// ── EXTERNAL SHEET (optional) ──
+async function sendToSheet(data){
+  if(!SCRIPT_URL||SCRIPT_URL==="PASTE_YOUR_APPS_SCRIPT_URL_HERE") return;
+  try{ await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}); }catch(e){}
+}
+
+// ── REVIEW ──
+function toggleReview(){
+  const a=$("rev-area"); const btn=$("rev-btn");
+  if(!a.classList.contains("hidden")){ a.classList.add("hidden"); btn.textContent="📋 Review All Answers"; return; }
+  btn.textContent="Hide Review";
+  a.classList.remove("hidden");
+  a.innerHTML=Q.map(q=>{
+    const chosen=ANS[q.id]; const ok=chosen===q.a;
+    return `<div class="review-item">
+      <div style="display:flex;justify-content:space-between;margin-bottom:.6rem;flex-wrap:wrap;gap:.3rem">
+        <span style="font-size:11px;color:var(--muted)">Q${q.id}</span>
+        <span style="font-size:12px;font-weight:600;color:${ok?"var(--green)":chosen===undefined?"var(--muted)":"var(--red)"}">${ok?"✓ Correct":chosen===undefined?"— Not attempted":"✗ Incorrect"}</span>
+      </div>
+      <div style="font-family:'DM Serif Display',serif;font-size:14px;color:#fff;margin-bottom:.75rem;white-space:pre-line">${q.q}</div>
+      ${q.o.map((opt,j)=>{
+        let bg="var(--surface2)",bc="var(--border)",tc="var(--text)";
+        if(j===q.a){bg="var(--green-bg)";bc="var(--green-bd)";tc="var(--green)";}
+        else if(j===chosen&&chosen!==q.a){bg="var(--red-bg)";bc="var(--red-bd)";tc="var(--red)";}
+        return `<div style="padding:.5rem .75rem;border-radius:8px;border:1px solid ${bc};background:${bg};margin-bottom:.3rem;font-size:12.5px;color:${tc}">${opt}</div>`;
+      }).join("")}
+      <div style="margin-top:.6rem;padding:.6rem .75rem;background:rgba(91,141,238,.06);border:1px solid rgba(91,141,238,.18);border-radius:8px;font-size:11.5px;color:#9aaac8;line-height:1.55"><strong style="color:var(--accent)">Why:</strong> ${q.h}</div>
+    </div>`;
+  }).join("");
+}
+
+// ── DASHBOARD ──
+function loadDash(){
+  const results=getResults();
+  const n=results.length;
+  $("d-n").textContent=n;
+  $("no-data").style.display=n===0?"block":"none";
+  $("tbl-wrap").classList.toggle("hidden",n===0);
+  if(n===0){ $("d-avg").textContent="—"; $("d-top").textContent="—"; ["a","b","c","d"].forEach(k=>{ $("b-"+k+"-t").textContent="0 (0%)"; $("b-"+k+"-f").style.width="0%"; }); return; }
+  const avg=Math.round(results.reduce((s,r)=>s+r.pct,0)/n);
+  const top=Math.max(...results.map(r=>r.pct));
+  $("d-avg").textContent=avg+"%"; $("d-top").textContent=top+"%";
+  const bands={a:0,b:0,c:0,d:0};
+  results.forEach(r=>{ if(r.pct>=80)bands.a++; else if(r.pct>=60)bands.b++; else if(r.pct>=40)bands.c++; else bands.d++; });
+  ["a","b","c","d"].forEach(k=>{
+    const cnt=bands[k], pct=Math.round((cnt/n)*100);
+    $("b-"+k+"-t").textContent=cnt+" ("+pct+"%)";
+    $("b-"+k+"-f").style.width=pct+"%";
+  });
+  const tbody=$("p-body");
+  tbody.innerHTML=results.slice().reverse().map((r,i)=>{
+    const cls=r.pct>=80?"s-a":r.pct>=60?"s-b":r.pct>=40?"s-c":"s-d";
+    return `<tr><td style="color:var(--muted)">${n-i}</td><td>${r.name}</td><td style="color:var(--muted)">${r.desig}</td><td style="color:var(--muted)">${r.district}</td><td><span class="sbadge ${cls}">${r.pct}%</span></td><td>${r.correct}/50</td><td style="color:var(--muted)">${r.time}</td><td style="color:var(--muted);font-size:11px">${r.ts||""}</td></tr>`;
+  }).join("");
+}
+
+function clearData(){
+  if(!confirm("Clear ALL participant data from this device? This cannot be undone.")) return;
+  localStorage.removeItem(SK); loadDash();
+}
+
+function exportCSV(){
+  const results=getResults();
+  if(!results.length){ alert("No data to export."); return; }
+  const hdr=["Name","Designation","District","Mobile","Score (%)","Correct","Wrong","Not Answered","Time","Submitted"];
+  const rows=results.map(r=>[r.name,r.desig,r.district,r.mobile||"",r.pct+"%",r.correct,r.wrong,r.blank,r.time,r.ts||""].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(","));
+  const csv=[hdr.join(","),...rows].join("\n");
+  const a=document.createElement("a");
+  a.href="data:text/csv;charset=utf-8,"+encodeURIComponent(csv);
+  a.download="SBM_G_Assessment_Results.csv";
+  a.click();
+}
+</script>
+</body>
+</html>
