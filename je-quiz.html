@@ -501,7 +501,10 @@ function admExit(){ clearInterval(ADM_POLL); clearInterval(ADM_CD); show("scr-re
 function admFetch(){
   const cb="admCb"+Date.now();
   const sc=document.createElement("script");
-  window[cb]=function(resp){ try{ admRender(resp); } finally { delete window[cb]; sc.remove(); } };
+  const handler=function(resp){ try{ admRender(resp); } finally { sc.remove(); } };
+  window[cb]=handler;
+  window.google=window.google||{}; google.visualization=google.visualization||{}; google.visualization.Query=google.visualization.Query||{};
+  google.visualization.Query.setResponse=handler;
   sc.onerror=function(){ $("adm-status").textContent="Could not reach the results sheet. Check the internet connection."; sc.remove(); };
   sc.src="https://docs.google.com/spreadsheets/d/"+DASH_ID+"/gviz/tq?tqx="+encodeURIComponent("out:json;responseHandler:"+cb)+"&range=H4:M1000&headers=0&_="+Date.now();
   document.body.appendChild(sc);
