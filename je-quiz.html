@@ -153,7 +153,7 @@ table.ptable tr:hover td{background:rgba(255,255,255,.02)}
   <div style="padding:3rem 0 2rem;text-align:center">
     <div class="gov-tag">Government of Assam · PHED · SBM(G)</div>
     <h1 class="big-title">JE Induction Training<br>SBM(G) Assessment</h1>
-    <p class="sub">25 questions · 15 minutes<br>Toilets, SLWM assets, O&amp;M and SWM Rules, 2026</p>
+    <p class="sub">26 questions · 15 minutes<br>Toilets, SLWM assets, O&amp;M and SWM Rules, 2026</p>
   </div>
   <div class="card">
     <h3>Enter your details to begin</h3>
@@ -185,7 +185,7 @@ table.ptable tr:hover td{background:rgba(255,255,255,.02)}
     <p id="quiz-who"></p>
   </div>
   <div class="prog-wrap">
-    <div class="prog-meta"><span id="prog-lbl">Question 1 of 25</span><span id="prog-pct">4%</span></div>
+    <div class="prog-meta"><span id="prog-lbl">Question 1 of 26</span><span id="prog-pct">4%</span></div>
     <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:2%"></div></div>
   </div>
   <div id="q-area"></div>
@@ -195,7 +195,7 @@ table.ptable tr:hover td{background:rgba(255,255,255,.02)}
     <button class="nav-btn primary hidden" id="btn-sub" onclick="confirmSub()">Submit ✓</button>
   </div>
   <div class="status-bar">
-    <span>Answered: <strong id="ans-cnt">0</strong> / 25 &nbsp;|&nbsp; <span id="unanswered-note" style="color:var(--gold)">25 remaining</span></span>
+    <span>Answered: <strong id="ans-cnt">0</strong> / 26 &nbsp;|&nbsp; <span id="unanswered-note" style="color:var(--gold)">26 remaining</span></span>
     <span id="timer" style="font-weight:600">⏱ 15:00</span>
   </div>
 </div>
@@ -268,7 +268,7 @@ table.ptable tr:hover td{background:rgba(255,255,255,.02)}
 // ── CONFIG ──
 const ADMIN_HASH = "adf31a54f8249d38ac5a343ae6f5940fa9a981433f93037f606ddce0c9283cbc";
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzOAytrJuMkBdRN_pbaNOz00-g8ctcyphRrAxjkTjjWHdAC2ODQxo55W1ZYmXSz34Lf/exec"; // optional — for external backup
-const TOTAL = 25;
+const TOTAL = 26;
 const L = ["a","b","c","d"];
 const SK = "sbmg_je_induction_dec2026";
 
@@ -290,14 +290,15 @@ const Q = [
 {id:15,q:'What is the preferred approach for managing greywater under SBM(G)?',o:["a) Discharge it directly into the nearest river", "b) Let it flow into open drains", "c) Collect it and send it to the PWMU", "d) Manage it at the lowest possible level, close to the source"],a:3,h:'Greywater is managed first at household level (kitchen garden, soak pit), then at community level (community soak pits), and only what remains goes to the drain-end EoDT.'},
 {id:16,q:'In a community soak pit, what is the correct order of filter media from bottom to top?',o:["a) Sand, pebbles, brick bats", "b) Pebbles, sand, brick bats", "c) Brick bats, pebbles, clean sand", "d) Clean sand only"],a:2,h:'Brick bats at the bottom give coarse filtration and support, pebbles in the middle help percolation, and clean sand on top gives fine filtration. Pit depth is 1.2 m and diameter 1.0 m.'},
 {id:17,q:'Where should an End of Drainage Treatment (EoDT) unit be built?',o:["a) At every household", "b) At the termination point of a village drain, before the water reaches a pond, wetland, river or field", "c) On the highest point of the village so water flows out by gravity", "d) Inside school campuses in place of soak pits"],a:1,h:'An EoDT treats greywater at the end of the drain. Field visits found EoDTs built where no drain feeds them, built uphill or downhill of the drain, or where a soak pit was enough.'},
-{id:18,q:'An EoDT has been built as a plain tank without baffle walls. What is the corrective action shared by State HQ?',o:["a) Demolish it and build a soak pit", "b) Fill the tank with sand", "c) Add 125 mm brick baffle walls at about 900 mm spacing, under EE supervision", "d) Cover the tank and use it as a store"],a:2,h:'Baffle walls make the water take a longer path (about 3 times longer), so solids settle before the filter bed. Without baffles, water short-circuits straight through and the filter clogs.'},
+{id:18,q:'In what sequence does greywater pass through an EoDT unit?',o:["a) Filter bed, then baffle reactor, then inlet chamber", "b) Soak pit, then inlet chamber, then outlet", "c) Inlet chamber, then baffle wall reactor for settling, then planted filter bed, then outlet", "d) Outlet channel, then baffle reactor, then inlet"],a:2,h:'An EoDT is a baffle wall reactor followed by a filtration bed based on constructed wetland: the inlet chamber receives drain water, baffles let solids settle, the planted filter bed (brick bats, pebbles, fine sand, each about 300 mm) polishes it, and the outlet carries treated water to fields or water bodies.'},
 {id:19,q:'Which plants are recommended for the filter bed of an EoDT?',o:["a) Bamboo and banana", "b) Water hyacinth", "c) Neem and peepal", "d) Canna indica and vetiver grass"],a:3,h:'The EoDT drawing recommends Canna indica and vetiver grass on the filter bed, which follows the constructed wetland approach.'},
 {id:20,q:'As per the O&M Policy for SBM-G Assets (2026), what is the user fee for SWM services from a household?',o:["a) Rs 5 to 10 per month", "b) Rs 20 to 30 per month", "c) Rs 100 per month", "d) No fee; O&M is free for households"],a:1,h:'The O&M Policy sets a user fee of Rs 20 to 30 per household per month for SWM, alongside XV FC tied grants and revenue from compost and recyclables.'},
-{id:21,q:'Under SBM(G) Phase II, what is the maximum SLWM support for a village of up to 5,000 population?',o:["a) Rs 60 per capita in total", "b) Rs 340 per capita (SWM Rs 60 + GWM Rs 280)", "c) Rs 705 per capita (SWM Rs 45 + GWM Rs 660)", "d) Rs 1,000 per capita"],a:1,h:'For villages up to 5,000 population, support is up to Rs 340 per capita: Rs 60 for solid waste and Rs 280 for greywater. Above 5,000 it is up to Rs 705 per capita. Each village can use a minimum of Rs 1 lakh.'},
-{id:22,q:'For village-level SLWM works under SBM(G) Phase II, what share is borne by the Gaon Panchayat from its XV Finance Commission grants?',o:["a) 10%", "b) 30%", "c) 50%", "d) 100%"],a:1,h:'For village-level SLWM, 30% comes from the GP\'s XV FC grants and the rest under SBM(G).'},
-{id:23,q:'Under the SWM Rules, 2026, waste must be segregated at source into which four streams?',o:["a) Wet, dry, sanitary and special care", "b) Organic, plastic, paper and metal", "c) Biodegradable, non-biodegradable, e-waste and construction waste", "d) Kitchen, garden, market and household"],a:0,h:'Rule 5(1)(b) requires four-stream segregation: wet, dry, sanitary and special care waste. In rural Assam the GP SWM Order asks, at the minimum, that waste is never mixed.'},
-{id:24,q:'Under the SWM Rules, 2026 and the GP SWM Order, an establishment generating how much solid waste per day is a Bulk Waste Generator?',o:["a) 25 kg or more", "b) 50 kg or more", "c) 75 kg or more", "d) 100 kg or more"],a:3,h:'Establishments generating 100 kg or more of solid waste per day are Bulk Waste Generators. They must keep separate bins, must not dump or burn, and pay user fees or manage their own wet waste.'},
-{id:25,q:'In Assam, which department is the nodal department for rural SWM under the SWM Rules, 2026?',o:["a) PHED is nodal and P&RD is co-nodal", "b) P&RD is nodal and SBM(G), PHED is co-nodal", "c) Urban Development is nodal for both", "d) Pollution Control Board is nodal"],a:1,h:'Under Rule 36(2), P&RD is the nodal department and SBM(G), PHED the co-nodal department for rural SWM in Assam. The Rules came into force on 1 April 2026.'}
+{id:21,q:'How are Jal Jeevan Mission (JJM) and SBM(G) linked at village level?',o:["a) Water supplied to homes under JJM comes back as greywater, which SBM(G) assets such as soak pits and EoDTs must manage", "b) JJM funds the construction of household toilets", "c) SBM(G) compost is used to treat drinking water", "d) The two missions are not connected"],a:0,h:'Har Ghar Jal brings more water into every home, and most of it leaves as greywater. Without soak pits, kitchen gardens and EoDTs under SBM(G), it stagnates in drains and undoes the health gains of safe drinking water.'},
+{id:22,q:'Under SBM(G) Phase II, what is the maximum SLWM support for a village of up to 5,000 population?',o:["a) Rs 60 per capita in total", "b) Rs 340 per capita (SWM Rs 60 + GWM Rs 280)", "c) Rs 705 per capita (SWM Rs 45 + GWM Rs 660)", "d) Rs 1,000 per capita"],a:1,h:'For villages up to 5,000 population, support is up to Rs 340 per capita: Rs 60 for solid waste and Rs 280 for greywater. Above 5,000 it is up to Rs 705 per capita. Each village can use a minimum of Rs 1 lakh.'},
+{id:23,q:'For village-level SLWM works under SBM(G) Phase II, what share is borne by the Gaon Panchayat from its XV Finance Commission grants?',o:["a) 10%", "b) 30%", "c) 50%", "d) 100%"],a:1,h:'For village-level SLWM, 30% comes from the GP\'s XV FC grants and the rest under SBM(G).'},
+{id:24,q:'Under the SWM Rules, 2026, waste must be segregated at source into which four streams?',o:["a) Wet, dry, sanitary and special care", "b) Organic, plastic, paper and metal", "c) Biodegradable, non-biodegradable, e-waste and construction waste", "d) Kitchen, garden, market and household"],a:0,h:'Rule 5(1)(b) requires four-stream segregation: wet, dry, sanitary and special care waste. In rural Assam the GP SWM Order asks, at the minimum, that waste is never mixed.'},
+{id:25,q:'Under the SWM Rules, 2026 and the GP SWM Order, an establishment generating how much solid waste per day is a Bulk Waste Generator?',o:["a) 25 kg or more", "b) 50 kg or more", "c) 75 kg or more", "d) 100 kg or more"],a:3,h:'Establishments generating 100 kg or more of solid waste per day are Bulk Waste Generators. They must keep separate bins, must not dump or burn, and pay user fees or manage their own wet waste.'},
+{id:26,q:'In Assam, which department is the nodal department for rural SWM under the SWM Rules, 2026?',o:["a) PHED is nodal and P&RD is co-nodal", "b) Urban Development is nodal for both", "c) P&RD is nodal and SBM(G), PHED is co-nodal", "d) Pollution Control Board is nodal"],a:2,h:'Under Rule 36(2), P&RD is the nodal department and SBM(G), PHED the co-nodal department for rural SWM in Assam. The Rules came into force on 1 April 2026.'}
 ];
 
 // ── STATE ──
@@ -335,7 +336,7 @@ function startQuiz(){
   const district=$("r-district").value;
   if(!name||!district){ $("reg-err").style.display="block"; return; }
   $("reg-err").style.display="none";
-  P={name, desig:"JE (Induction Dec 2026)", district, mobile:""};
+  P={name, desig:"JE (Induction Dec 2026)", district, mobile:"NA"};
   ANS={}; curQ=0; done=false; startTime=Date.now();
   $("quiz-who").textContent=name+" · "+district;
   show("scr-quiz"); renderQ(); startTimer();
