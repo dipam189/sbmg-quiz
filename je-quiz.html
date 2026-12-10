@@ -163,7 +163,7 @@ table.ptable tr:hover td{background:rgba(255,255,255,.02)}
 
     <p class="err" id="reg-err">Please fill in all required fields.</p>
     <button class="btn" onclick="startQuiz()">Start Assessment →</button>
-    <button class="btn sec" style="margin-top:.6rem" onclick="showAdminLogin()">🔒 Admin Dashboard</button>
+    <button class="btn sec" style="margin-top:.6rem" onclick="showAdminLogin()">🔒 Admin (live results)</button>
   </div>
 </div>
 
@@ -219,50 +219,55 @@ table.ptable tr:hover td{background:rgba(255,255,255,.02)}
 </div>
 
 <!-- ══ ADMIN DASHBOARD ══ -->
-<div id="scr-admin" class="screen hidden">
+<div id="scr-admin" class="screen hidden" style="max-width:1000px">
   <div class="dash-header">
-    <h2>Admin Dashboard</h2>
+    <h2 id="adm-title">Live Results</h2>
     <div class="dash-btns">
-      <button class="icon-btn" onclick="loadDash()">↻ Refresh</button>
-      <button class="icon-btn" onclick="exportCSV()">⬇ Export CSV</button>
-      <button class="icon-btn danger" onclick="clearData()">🗑 Clear All</button>
-      <button class="icon-btn" onclick="show('scr-register')">← Exit</button>
+      <button class="icon-btn" id="btn-cd" onclick="admStartTimer()">&#9654; Start 15-min timer</button>
+      <button class="icon-btn" onclick="admShowFinal()">&#127937; Show final now</button>
+      <button class="icon-btn" onclick="admFetch()">&#8635; Refresh</button>
+      <button class="icon-btn" onclick="admExit()">&larr; Exit</button>
     </div>
   </div>
-
-  <div class="kpis">
+  <div class="adm-status"><span id="adm-status">Connecting to results&hellip;</span><span id="adm-cd" class="adm-cd"></span></div>
+  <div id="podium-wrap" class="hidden">
+    <div class="section-label">Top scorers</div>
+    <div class="podium" id="podium"></div>
+  </div>
+  <div class="kpis kpis4">
     <div class="kpi"><div class="lbl">Participants</div><div class="val" id="d-n">0</div></div>
-    <div class="kpi"><div class="lbl">Avg Score</div><div class="val" id="d-avg">—</div></div>
-    <div class="kpi"><div class="lbl">Top Score</div><div class="val" id="d-top">—</div></div>
+    <div class="kpi"><div class="lbl">Average</div><div class="val" id="d-avg">&mdash;</div></div>
+    <div class="kpi"><div class="lbl">Highest</div><div class="val" id="d-top">&mdash;</div></div>
+    <div class="kpi"><div class="lbl">Lowest</div><div class="val" id="d-low">&mdash;</div></div>
   </div>
-
-  <div class="section-label">Score Distribution</div>
-  <div class="band-row">
-    <div class="band-top"><span class="band-name">🏆 Distinction — 80% and above</span><span class="band-pct" id="b-a-t" style="color:var(--green)">0 (0%)</span></div>
-    <div class="bar-track"><div class="bar-fill" id="b-a-f" style="width:0%;background:var(--green)"></div></div>
-  </div>
-  <div class="band-row">
-    <div class="band-top"><span class="band-name">✅ Pass — 60% to 79%</span><span class="band-pct" id="b-b-t" style="color:#7eb4fa">0 (0%)</span></div>
-    <div class="bar-track"><div class="bar-fill" id="b-b-f" style="width:0%;background:var(--accent)"></div></div>
-  </div>
-  <div class="band-row">
-    <div class="band-top"><span class="band-name">⚠️ Average — 40% to 59%</span><span class="band-pct" id="b-c-t" style="color:var(--gold)">0 (0%)</span></div>
-    <div class="bar-track"><div class="bar-fill" id="b-c-f" style="width:0%;background:var(--gold)"></div></div>
-  </div>
-  <div class="band-row">
-    <div class="band-top"><span class="band-name">❌ Below Average — below 40%</span><span class="band-pct" id="b-d-t" style="color:var(--red)">0 (0%)</span></div>
-    <div class="bar-track"><div class="bar-fill" id="b-d-f" style="width:0%;background:var(--red)"></div></div>
-  </div>
-
-  <div class="section-label" style="margin-top:1.5rem">All Participants</div>
-  <div id="no-data" class="no-data">No participants yet.</div>
-  <div class="p-table-wrap hidden" id="tbl-wrap">
-    <table class="ptable">
-      <thead><tr><th>#</th><th>Name</th><th>Designation</th><th>District</th><th>Score</th><th>Correct</th><th>Time</th><th>Submitted</th></tr></thead>
-      <tbody id="p-body"></tbody>
-    </table>
+  <div class="section-label">Score distribution</div>
+  <div class="band-row"><div class="band-top"><span class="band-name">&#127942; Distinction (80% and above)</span><span class="band-pct" id="b-a-t" style="color:var(--green)">0</span></div><div class="bar-track"><div class="bar-fill" id="b-a-f" style="width:0%;background:var(--green)"></div></div></div>
+  <div class="band-row"><div class="band-top"><span class="band-name">&#9989; Pass (60 to 79%)</span><span class="band-pct" id="b-b-t" style="color:#7eb4fa">0</span></div><div class="bar-track"><div class="bar-fill" id="b-b-f" style="width:0%;background:var(--accent)"></div></div></div>
+  <div class="band-row"><div class="band-top"><span class="band-name">&#9888;&#65039; Average (40 to 59%)</span><span class="band-pct" id="b-c-t" style="color:var(--gold)">0</span></div><div class="bar-track"><div class="bar-fill" id="b-c-f" style="width:0%;background:var(--gold)"></div></div></div>
+  <div class="band-row"><div class="band-top"><span class="band-name">&#10060; Below Average (below 40%)</span><span class="band-pct" id="b-d-t" style="color:var(--red)">0</span></div><div class="bar-track"><div class="bar-fill" id="b-d-f" style="width:0%;background:var(--red)"></div></div></div>
+  <div class="adm-grid">
+    <div>
+      <div class="section-label" style="margin-top:1.5rem">District-wise</div>
+      <div class="p-table-wrap"><table class="ptable"><thead><tr><th>District</th><th>JEs</th><th>Average</th><th>Best</th></tr></thead><tbody id="dist-body"></tbody></table></div>
+    </div>
+    <div>
+      <div class="section-label" style="margin-top:1.5rem">Ranking</div>
+      <div class="p-table-wrap"><table class="ptable"><thead><tr><th>#</th><th>Name</th><th>District</th><th>Score</th><th>Time</th></tr></thead><tbody id="p-body"></tbody></table></div>
+    </div>
   </div>
 </div>
+
+<style>
+.adm-status{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted);margin:.2rem 0 1rem;flex-wrap:wrap;gap:.5rem}
+.adm-cd{font-size:22px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+.kpis4{grid-template-columns:repeat(4,1fr)!important}
+.adm-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:1.2rem}
+@media(max-width:760px){.adm-grid{grid-template-columns:1fr}.kpis4{grid-template-columns:repeat(2,1fr)!important}}
+.podium{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin-bottom:1.4rem}
+.pod{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1rem;text-align:center}
+.pod .m{font-size:34px}.pod .n{font-size:16px;font-weight:600;color:#fff;margin:.3rem 0 .1rem}.pod .d{font-size:12px;color:var(--muted)}.pod .s{font-size:26px;font-weight:700;color:var(--green);margin-top:.3rem}
+.final-mode #adm-title{color:var(--gold)}
+</style>
 
 <script>
 // ── CONFIG ──
@@ -467,29 +472,6 @@ function toggleReview(){
 }
 
 // ── DASHBOARD ──
-function loadDash(){
-  const results=getResults();
-  const n=results.length;
-  $("d-n").textContent=n;
-  $("no-data").style.display=n===0?"block":"none";
-  $("tbl-wrap").classList.toggle("hidden",n===0);
-  if(n===0){ $("d-avg").textContent="—"; $("d-top").textContent="—"; ["a","b","c","d"].forEach(k=>{ $("b-"+k+"-t").textContent="0 (0%)"; $("b-"+k+"-f").style.width="0%"; }); return; }
-  const avg=Math.round(results.reduce((s,r)=>s+r.pct,0)/n);
-  const top=Math.max(...results.map(r=>r.pct));
-  $("d-avg").textContent=avg+"%"; $("d-top").textContent=top+"%";
-  const bands={a:0,b:0,c:0,d:0};
-  results.forEach(r=>{ if(r.pct>=80)bands.a++; else if(r.pct>=60)bands.b++; else if(r.pct>=40)bands.c++; else bands.d++; });
-  ["a","b","c","d"].forEach(k=>{
-    const cnt=bands[k], pct=Math.round((cnt/n)*100);
-    $("b-"+k+"-t").textContent=cnt+" ("+pct+"%)";
-    $("b-"+k+"-f").style.width=pct+"%";
-  });
-  const tbody=$("p-body");
-  tbody.innerHTML=results.slice().reverse().map((r,i)=>{
-    const cls=r.pct>=80?"s-a":r.pct>=60?"s-b":r.pct>=40?"s-c":"s-d";
-    return `<tr><td style="color:var(--muted)">${n-i}</td><td>${r.name}</td><td style="color:var(--muted)">${r.desig}</td><td style="color:var(--muted)">${r.district}</td><td><span class="sbadge ${cls}">${r.pct}%</span></td><td>${r.correct}/50</td><td style="color:var(--muted)">${r.time}</td><td style="color:var(--muted);font-size:11px">${r.ts||""}</td></tr>`;
-  }).join("");
-}
 
 function clearData(){
   if(!confirm("Clear ALL participant data from this device? This cannot be undone.")) return;
@@ -507,6 +489,50 @@ function exportCSV(){
   a.download="SBM_G_Assessment_Results.csv";
   a.click();
 }
+
+// ── LIVE ADMIN DASHBOARD (reads the Google Sheet dashboard) ──
+const DASH_ID = "1oN9z-K2MnEWDganuh8RqHmSZ3G2nQL3kLAAFGoNNhWI";
+const QTOT = TOTAL;
+let ADM_POLL = null, ADM_CD = null, ADM_END = null, ADM_FINAL = false;
+function esc(t){ return String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+function secsOf(t){ const m=/(\d+)m\s*(\d+)s/.exec(t||""); return m? (+m[1])*60+(+m[2]) : 99999; }
+function loadDash(){ ADM_FINAL=false; document.body.classList.remove("final-mode"); $("adm-title").textContent="Live Results"; $("podium-wrap").classList.add("hidden"); admFetch(); clearInterval(ADM_POLL); ADM_POLL=setInterval(admFetch,10000); }
+function admExit(){ clearInterval(ADM_POLL); clearInterval(ADM_CD); show("scr-register"); }
+function admFetch(){
+  const cb="admCb"+Date.now();
+  const sc=document.createElement("script");
+  window[cb]=function(resp){ try{ admRender(resp); } finally { delete window[cb]; sc.remove(); } };
+  sc.onerror=function(){ $("adm-status").textContent="Could not reach the results sheet. Check the internet connection."; sc.remove(); };
+  sc.src="https://docs.google.com/spreadsheets/d/"+DASH_ID+"/gviz/tq?tqx="+encodeURIComponent("out:json;responseHandler:"+cb)+"&range=H4:M1000&headers=0&_="+Date.now();
+  document.body.appendChild(sc);
+}
+function admRender(resp){
+  if(!resp || resp.status==="error"){ $("adm-status").textContent="Results sheet not readable yet (open the dashboard sheet once and press Allow access)."; return; }
+  const rows=(resp.table&&resp.table.rows||[]).map(r=>(r.c||[]).map(c=>c?c.v:null)).filter(r=>typeof r[2]==="number");
+  const P=rows.map(r=>({name:r[0]||"",district:r[1]||"",correct:r[2],time:r[5]||"",pct:Math.round(r[2]/QTOT*100)}));
+  P.sort((x,y)=> y.correct-x.correct || secsOf(x.time)-secsOf(y.time));
+  const n=P.length;
+  $("adm-status").textContent=(ADM_FINAL?"Final results":"Live")+" \u00b7 "+n+" submitted \u00b7 updated "+new Date().toLocaleTimeString("en-IN");
+  $("d-n").textContent=n;
+  if(!n){ ["d-avg","d-top","d-low"].forEach(k=>$(k).textContent="\u2014"); ["a","b","c","d"].forEach(k=>{$("b-"+k+"-t").textContent="0";$("b-"+k+"-f").style.width="0%";}); $("dist-body").innerHTML=""; $("p-body").innerHTML='<tr><td colspan="5" style="color:var(--muted)">Waiting for submissions&hellip;</td></tr>'; $("podium").innerHTML=""; return; }
+  const pcts=P.map(p=>p.pct);
+  $("d-avg").textContent=Math.round(pcts.reduce((a,b)=>a+b,0)/n)+"%";
+  $("d-top").textContent=Math.max(...pcts)+"%"; $("d-low").textContent=Math.min(...pcts)+"%";
+  const B={a:0,b:0,c:0,d:0}; pcts.forEach(p=>{ if(p>=80)B.a++; else if(p>=60)B.b++; else if(p>=40)B.c++; else B.d++; });
+  ["a","b","c","d"].forEach(k=>{ $("b-"+k+"-t").textContent=B[k]+" ("+Math.round(B[k]/n*100)+"%)"; $("b-"+k+"-f").style.width=Math.round(B[k]/n*100)+"%"; });
+  const D={}; P.forEach(p=>{ const k=p.district||"(not given)"; (D[k]=D[k]||[]).push(p.pct); });
+  $("dist-body").innerHTML=Object.entries(D).map(([k,v])=>[k,v.length,Math.round(v.reduce((a,b)=>a+b,0)/v.length),Math.max(...v)]).sort((x,y)=>y[2]-x[2]).map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1]}</td><td>${r[2]}%</td><td>${r[3]}%</td></tr>`).join("");
+  $("p-body").innerHTML=P.map((p,i)=>{ const cls=p.pct>=80?"s-a":p.pct>=60?"s-b":p.pct>=40?"s-c":"s-d"; return `<tr><td style="color:var(--muted)">${i+1}</td><td>${esc(p.name)}</td><td style="color:var(--muted)">${esc(p.district)}</td><td><span class="sbadge ${cls}">${p.pct}%</span></td><td style="color:var(--muted)">${esc(p.time)}</td></tr>`; }).join("");
+  const medals=["\ud83e\udd47","\ud83e\udd48","\ud83e\udd49"];
+  $("podium").innerHTML=P.slice(0,3).map((p,i)=>`<div class="pod"><div class="m">${medals[i]}</div><div class="n">${esc(p.name)}</div><div class="d">${esc(p.district)}</div><div class="s">${p.pct}%</div></div>`).join("");
+}
+function admStartTimer(){
+  ADM_END=Date.now()+15*60*1000; clearInterval(ADM_CD);
+  $("btn-cd").innerHTML="&#8635; Restart 15-min timer";
+  const tick=()=>{ const left=Math.max(0,Math.round((ADM_END-Date.now())/1000)); $("adm-cd").textContent="\u23f1 "+String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0"); if(left<=0){ clearInterval(ADM_CD); setTimeout(admShowFinal,30000); $("adm-cd").textContent="\u23f1 Time up \u00b7 final results in 30 s"; } };
+  tick(); ADM_CD=setInterval(tick,1000);
+}
+function admShowFinal(){ clearInterval(ADM_CD); ADM_FINAL=true; document.body.classList.add("final-mode"); $("adm-title").textContent="\ud83c\udfc1 Final Results"; $("podium-wrap").classList.remove("hidden"); $("adm-cd").textContent=""; admFetch(); window.scrollTo(0,0); }
 </script>
 </body>
 </html>
